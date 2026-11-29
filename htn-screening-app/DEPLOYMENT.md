@@ -63,8 +63,8 @@ add them.
 ## Step 4: Check the live app
 
 1. Home loads with the navy header and the disclaimer.
-2. **Screen for Risk → Demonstration mode → Profile A → Run model** shows **Moderate Risk** with a SHAP chart.
-3. Profiles B and C show **Higher Risk**.
+2. **Screen for Risk → Demonstration mode → Profile A → Run model** shows a screening category with a SHAP chart.
+3. Profiles B and C also return a category and a SHAP chart.
 4. **Research Analytics** shows all seven tabs with charts.
 
 If all four work, the deployment matches the tested build.
@@ -75,7 +75,7 @@ If all four work, the deployment matches the tested build.
 |---|---|
 | Build log says `No matching distribution found for scikit-learn==1.6.1` or shows Python 3.14 | The Python version was not set to 3.13. In the app's **⋮ → Settings** you cannot change Python after deployment: **delete the app and redeploy**, choosing 3.13 under Advanced settings. |
 | `ModuleNotFoundError: htn` or `views` | `app.py` is not at the repository root. The folders `htn/`, `views/`, `model/` and `research_results/` must sit beside it. |
-| `Model bundle not found` | `model/model_bundle.joblib` was not uploaded (≈ 300 KB). |
+| `Model bundle not found` | `model/model_bundle.joblib` was not uploaded (≈ 60 KB). |
 | Theme looks like plain Streamlit | `.streamlit/config.toml` is missing (see Step 2, point 3). The custom CSS still applies. |
 | App "falls asleep" | Free apps sleep after a period without visitors. Open the URL and click **Yes, get this app back up**; it wakes in under a minute. Open it a few minutes before a demonstration. |
 

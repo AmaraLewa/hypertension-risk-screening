@@ -24,26 +24,24 @@ Young Black Adults: A Predictive Study on National Survey Data with Application 
 
 ## The model
 
-* `model/model_bundle.joblib`: the study's actual bundle (SHA-256 `3921faad…aa82f`), unchanged.
-* **Scoring:** `bundle['pipeline']`, an RBF SVM (C = 10, γ = 0.01) inside a 5-fold Platt-calibrated
+* `model/model_bundle.joblib`: the study's actual bundle (SHA-256 `7b3ad364…3b12ba`), unchanged.
+* **Scoring:** `bundle['pipeline']`, an elastic net logistic regression (C = 1, L1 ratio 0.85) inside a 5-fold Platt-calibrated
   `CalibratedClassifierCV`, with median/most-frequent imputation, scaling, one-hot encoding,
   `SelectKBest(k=4)` and SMOTE.
-* **Threshold and categories (Appendix G.3):** Higher if score ≥ 0.043404; Moderate if score ≥ 0.6 × threshold
-  (0.026042); otherwise Lower.
+* **Threshold and categories (Appendix G.3):** Higher if score ≥ 0.044283; Moderate if score ≥ 0.6 × threshold
+  (0.026570); otherwise Lower.
 * **Explanation (Appendix G.3):** SHAP `KernelExplainer` on `bundle['explain_pipeline']` (the uncalibrated
-  SVM refitted on all development data) with the 50-row background stored in the bundle.
+  elastic net refitted on all development data) with the 50-row background stored in the bundle.
 * **Inputs used:** age, waist-to-hip ratio, cigarettes per day, alcohol "Daily or almost daily".
   No blood-pressure reading, diagnosis or medication variable is collected or accepted. The app checks the
   model's input schema against the leakage list every time it loads.
 
 ### Known model behaviours (documented in the app)
 
-1. **Lower Risk is not reached.** After Platt calibration every valid input scores ≥ ~0.035, which is above the
-   Moderate cut-off of 0.026 (test calibration slope 5.95; 78.5% of the test partition flagged).
-2. **Fold-level feature differences.** `SelectKBest` was refitted inside each calibration fold. Two folds kept
-   `weight_kg`, one kept `pulse_bpm` and one kept `education`. The form does not ask for these, so, as in
-   Appendix G.3, they are passed as missing and imputed with the cohort median/mode (80.3 kg, 70 bpm,
-   Post-secondary). A person far from those values could see a score up to ~0.02 different.
+1. **Compressed scores.** After Platt calibration the test calibration slope was 2.43 and 63.8% of the test
+   partition was flagged, so the screening category matters more than the exact score.
+2. **Fold-level feature selection.** `SelectKBest` was refitted inside each calibration fold. The results page
+   lists the features each fold kept and the typical values used for any feature the form does not ask for.
 
 ## Run locally
 
@@ -72,8 +70,8 @@ disclaimer presence on every page, and the end-to-end screening journey (Streaml
 * No database, no accounts, no logging, no files written. Inputs live only in the browser session.
 * `browser.gatherUsageStats = false`.
 * **Not included in this repository:** participant-level cohort CSVs, training checkpoints and logs.
-  `research_results/` contains only aggregate results. Note that the model bundle necessarily contains the SVM's
-  support vectors and a 50-row SHAP background sample: standardised values of age, WHR, cigarettes/day and
+  `research_results/` contains only aggregate results. Note that the model bundle contains a 50-row SHAP
+  background sample: standardised values of age, WHR, cigarettes/day and
   daily-alcohol for de-identified public-use NHANES records, with no identifiers.
 
 ## Project structure
