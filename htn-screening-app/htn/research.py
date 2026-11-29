@@ -99,7 +99,7 @@ def fig_confusion(tp: int, fp: int, tn: int, fn: int, title: str):
 
 def fig_calibration_compare():
     t = run_summary()["test_metrics"]
-    cats = ["Before calibration (SVM)", "After Platt calibration"]
+    cats = ["Before calibration", "After Platt calibration"]
     fig = go.Figure()
     fig.add_bar(name="Calibration slope", x=cats, y=[t["uncalibrated_slope"], t["calibration_slope"]],
                 marker=dict(color=TEAL, cornerradius=4), width=0.45,
@@ -113,7 +113,7 @@ def fig_calibration_compare():
 
 def fig_brier_compare():
     t = run_summary()["test_metrics"]
-    cats = ["Before calibration (SVM)", "After Platt calibration"]
+    cats = ["Before calibration", "After Platt calibration"]
     fig = go.Figure(go.Bar(x=cats, y=[t["uncalibrated_brier"], t["brier"]], marker=dict(color=BLUE, cornerradius=4),
                            width=0.45, text=[f"{t['uncalibrated_brier']:.3f}", f"{t['brier']:.3f}"],
                            textposition="outside", hovertemplate="%{x}<br>Brier: %{y:.4f}<extra></extra>"))
@@ -129,7 +129,7 @@ def fig_decision_curve():
     fig.add_vrect(x0=lo, x1=hi, fillcolor=TEAL, opacity=0.08, line_width=0,
                   annotation_text="Positive net benefit band", annotation_position="top left",
                   annotation_font=dict(size=11, color=INK_2))
-    fig.add_scatter(x=dc["threshold"], y=dc["net_benefit_model"], name="Selected model (SVM, calibrated)",
+    fig.add_scatter(x=dc["threshold"], y=dc["net_benefit_model"], name="Selected model (elastic net, calibrated)",
                     mode="lines", line=dict(color=TEAL, width=2.5),
                     hovertemplate="Threshold %{x:.2f}<br>Model: %{y:.4f}<extra></extra>")
     fig.add_scatter(x=dc["threshold"], y=dc["net_benefit_screen_all"], name="Screen everyone",

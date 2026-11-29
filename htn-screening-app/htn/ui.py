@@ -32,7 +32,7 @@ DISCLAIMER = (
     "decisions. Confirmatory blood-pressure measurement by a qualified health professional is required."
 )
 
-POPULATION = "Non-Hispanic Black adults aged 18–40, US NHANES August 2021–August 2023"
+POPULATION = "Non-Hispanic Black adults aged 18–40, US NHANES 2017–2020 and 2021–2023 cycles (pooled)"
 
 CSS = f"""
 <style>

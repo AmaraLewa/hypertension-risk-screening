@@ -3,9 +3,10 @@ Prediction engine for the Hypertension Risk Screening System.
 
 Everything here follows Appendix G.3 (03_streamlit_app.py) of the project report:
 
-* The SCORE comes from bundle['pipeline'] - the Platt-calibrated SVM
+* The SCORE comes from bundle['pipeline'] - the Platt-calibrated elastic net
+  logistic regression
   (CalibratedClassifierCV, sigmoid, 5 folds).
-* The EXPLANATION comes from bundle['explain_pipeline'] - the same SVM pipeline
+* The EXPLANATION comes from bundle['explain_pipeline'] - the same elastic net pipeline
   refitted on all development data, without the calibrator - using
   shap.KernelExplainer over bundle['background'] with nsamples=200.
 * Predictors the form does not ask for are passed as NaN and filled by the
