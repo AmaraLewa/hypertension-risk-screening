@@ -40,7 +40,8 @@ def render():
     with t2:
         st.markdown("#### Data source: NHANES")
         st.markdown(
-            "The US National Health and Nutrition Examination Survey (NHANES), August 2021–August 2023 cycle, run by the "
+            "The US National Health and Nutrition Examination Survey (NHANES), August 2021–August 2023 cycle, pooled with "
+            "the 2017–March 2020 cycle because the 2021–2023 cycle alone held only 13 events. Run by the "
             "CDC National Center for Health Statistics. It combines interviews with standardised physical examinations, "
             "including oscillometric blood-pressure measurement.")
         st.markdown("#### Population and eligibility")
@@ -67,8 +68,10 @@ def render():
             "- **Preprocessing inside every fold:** median imputation and standardisation (numeric); most-frequent "
             "imputation and one-hot encoding (categorical); **SelectKBest** capped at **4 encoded parameters**, the "
             "number 34 events can support; **SMOTE** oversampling, because the event rate was below 10%.\n"
-            "- **Selection rule:** highest nested cross-validated PR-AUC, fixed in advance. The selected model is an "
-            f"RBF-kernel SVM (C = 10, γ = 0.01, balanced class weights) using `{'`, `'.join(rs['selected_variables'])}`.")
+            "- **Selection rule (fixed in advance):** highest nested PR-AUC; models within 0.02 are separated by "
+            "calibration slope, then variance, then interpretability; an opaque model must beat logistic regression "
+            "by 0.03. The SVM, logistic regression and elastic net were tied, and the tie-breaker selected an "
+            f"elastic net logistic regression (C = 1, L1 ratio 0.85) using `{'`, `'.join(rs['selected_variables'])}`.")
         st.markdown("#### Nested cross-validation")
         st.markdown(
             "An outer loop estimates performance and an inner loop tunes hyperparameters, so no data used to choose "
@@ -81,7 +84,7 @@ def render():
             "was tested with planted faults; see *Research Analytics → Leakage guard*.")
         st.markdown("#### Calibration and decision analysis")
         st.markdown(
-            "The selected SVM was calibrated with **Platt scaling** (sigmoid, 5 folds). The operating threshold "
+            "The selected model was calibrated with **Platt scaling** (sigmoid, 5 folds). The operating threshold "
             f"(**{rs['decision_threshold']:.4f}**) was chosen on development data to give at least 85% recall, then "
             "frozen. **Decision-curve analysis** (Vickers & Elkin, 2006) checks whether the model gives more net "
             "benefit than screening everyone or no one at that threshold.")
@@ -89,7 +92,7 @@ def render():
         st.markdown("#### SHAP explainability")
         st.markdown(
             "**SHAP** (Lundberg & Lee, 2017) assigns each input a contribution to an individual prediction, based on "
-            "Shapley values from cooperative game theory. For the SVM, a model-agnostic **KernelExplainer** is used with "
+            "Shapley values from cooperative game theory. For the elastic net, the model-agnostic **KernelExplainer** is used with "
             "a 50-row background sample stored in the model bundle. The app shows both the **individual** explanation "
             "for each screening and the **global** mean absolute SHAP importance from the study.\n\n"
             "SHAP describes **model attribution, not causation**. The data are cross-sectional, and an input that "
@@ -100,14 +103,14 @@ def render():
             "- **The cohort is not Nigerian.** Results describe Non-Hispanic Black adults in the US and cannot be "
             "taken as Lagos population findings.\n"
             "- **Small number of events** (43 in total, 9 in the test partition): wide confidence intervals and limited "
-            "power to separate candidate models. The SVM's gain over the clinical baseline was less than one standard "
+            "power to separate candidate models. The selected model's gain over the clinical baseline was less than one standard "
             "deviation.\n"
-            "- **Calibration compression:** after Platt scaling the test calibration slope was 5.95, and 78.5% of test "
-            "participants were flagged (specificity 0.23).\n"
-            "- **Fourteen specified predictors are missing** from NHANES 2021–2023 (e.g. salt intake, stress, family "
+            "- **Calibration compression:** after Platt scaling the test calibration slope was 2.43, and 63.8% of test "
+            "participants were flagged (specificity 0.38).\n"
+            "- **Fourteen specified predictors are missing** from the NHANES files used (e.g. salt intake, stress, family "
             "history).\n"
             "- **Cross-sectional design:** the model classifies current status and supports no causal claims.\n"
-            "- **Internal validation only**, within one survey cycle.\n"
+            "- **Internal validation only**, within one pooled survey sample.\n"
             "- **Usability not studied:** whether users understand the category and the caveat has not been evaluated.")
         st.markdown("#### Future validation in Nigeria")
         st.markdown(

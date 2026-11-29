@@ -4,8 +4,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from htn import nav
-from htn.model import fold_feature_sets, imputed_values, load_bundle
-from htn.research import fig_shap_global
+from htn.model import fold_feature_sets, imputed_values, load_bundle, selected_encoded_features
+from htn.research import fig_shap_global, run_summary
 from htn.ui import (CATEGORY_STYLE, CORAL, INK_2, NAVY, PLOTLY_CONFIG, POPULATION, TEAL, disclaimer, footer,
                     kpi, page_header, plotly_layout)
 
@@ -118,7 +118,7 @@ def render():
         "**About the score:** this is the experimental output of a Platt-calibrated research model. "
         "**It is not a clinically validated probability** and should not be read as your chance of having high "
         "blood pressure. On the study's test data the calibrated scores were compressed into a narrow band (calibration "
-        "slope 5.95, where 1.0 is ideal), so the screening category matters more than the exact number.")
+        f"slope {run_summary()['test_metrics']['calibration_slope']:.2f}, where 1.0 is ideal), so the screening category matters more than the exact number.")
 
     # ------------------------------------------------------------ factors
     st.markdown("### What drove this assessment")
@@ -156,11 +156,11 @@ def render():
             "The contributions add up exactly to the output.\n\n"
             "**SHAP explains the model's behaviour, not medicine.** A factor that increases the output is not shown to "
             "cause high blood pressure, and a factor that decreases it is not protective. The model was trained on "
-            "cross-sectional survey data, which cannot support causal claims. Some patterns reflect the SVM's shape; "
-            "for example, cigarettes can pull the output down at some ages, which is a property of the model, not "
-            "evidence that smoking lowers blood pressure.\n\n"
+            "cross-sectional survey data, which cannot support causal claims. Some patterns reflect the form of the "
+            "model rather than biology, so the direction of a factor here is not evidence about its effect on "
+            "blood pressure.\n\n"
             "**Technical note.** As in the study's prototype (Appendix G.3), the category comes from the calibrated "
-            "model and the explanation from the same SVM pipeline before calibration, using SHAP KernelExplainer with "
+            "model and the explanation from the same pipeline before calibration, using SHAP KernelExplainer with "
             "the 50-row background sample stored in the model bundle.")
 
     st.markdown("### Global feature importance")
@@ -169,8 +169,8 @@ def render():
         st.plotly_chart(fig_shap_global(), use_container_width=True, config=PLOTLY_CONFIG, key="shap_global_res")
     with g2:
         st.markdown(
-            "Across the study data, **age** and **waist-to-hip ratio** had by far the largest average influence on the "
-            "model, followed by cigarettes per day. Daily or almost-daily alcohol had very little. These values come "
+            "Across the study data, **waist-to-hip ratio** and **age** had by far the largest average influence on "
+            "the model. Daily or almost-daily alcohol and cigarettes per day had very little. These values come "
             f"from the supplied study results ({POPULATION}).")
 
     # ------------------------------------------------------------ next steps
@@ -193,20 +193,29 @@ def render():
             f"- **Threshold:** {a.threshold:.6f}, frozen on development data for ≥ 85% recall. Moderate band: "
             f"≥ {a.moderate_cutoff:.6f} (0.6 × threshold), as in Appendix G.3.\n"
             "- **Inputs not asked for** are passed as missing and filled by the imputer fitted inside the pipeline. "
-            "In the full-data model these inputs are dropped by SelectKBest. However, SelectKBest was refitted inside "
-            "each calibration fold, and some folds kept a different fourth or third feature:")
+            "SelectKBest was refitted inside each of the five calibration folds. The features each fold kept are:")
+        full = set(selected_encoded_features(b))
         for i, fs in enumerate(folds, 1):
             st.markdown(f"    - Fold {i}: `{'`, `'.join(f.split('__', 1)[1] for f in fs)}`")
+        extra = sorted({f for fs in folds for f in fs} - full)
+        if extra:
+            held = []
+            for f in extra:
+                name = f.split("__", 1)[1]
+                var = next((c for c in b["categorical"] if name == c or name.startswith(c + "_")), name)
+                val = imp.get(var)
+                held.append(f"{var} = {val:.1f}" if isinstance(val, float) else f"{var} = '{val}'")
+            st.markdown(
+                "  Where a fold kept a feature the form does not ask for, the score uses the cohort's typical value "
+                f"({', '.join(held)}). None of these is a blood-pressure measurement, but results close to a cut-off "
+                "should be read with extra caution.")
+        else:
+            st.markdown("  Every fold kept the same four features as the full-data model, so inputs the form does "
+                        "not ask for do not affect the score.")
         st.markdown(
-            f"  For those folds the score uses the cohort's typical value: weight {imp['weight_kg']:.1f} kg, "
-            f"resting pulse {imp['pulse_bpm']:.0f} bpm and education '{imp['education']}'. None of these is a "
-            "blood-pressure measurement. This is a real limitation: if someone's actual weight or education differs "
-            "markedly from these typical values, the score could be up to about 0.02 different. Near the threshold, "
-            "that is enough to change the category, so treat results close to a cut-off with extra caution.\n"
-            "- **Lower Risk in practice:** with this frozen model the calibrated score stays at about 0.035 or "
-            f"above for every valid input in this app, above the Moderate cut-off of {a.moderate_cutoff:.3f}. The Lower Risk "
-            "category is defined but not reached. This is a consequence of calibration compression, also seen in the "
-            "study's test results, where 78.5% of participants were flagged.\n"
+            "- **Categories in practice:** calibration compresses the scores into a narrow band, so treat the "
+            "category, not the exact number, as the result. In the study's test partition "
+            f"{run_summary()['test_metrics']['fraction_flagged']:.1%} of participants were flagged.\n"
             "- **Privacy:** nothing you entered is stored, logged or sent anywhere. It exists only in this browser "
             "session.")
 

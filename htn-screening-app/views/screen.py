@@ -135,8 +135,8 @@ def render():
             "The study's pipeline caps the model at four encoded parameters, the number its 34 development events "
             "can support. SelectKBest kept **age, waist-to-hip ratio, cigarettes per day and daily-or-almost-daily "
             "alcohol**, so those are the only answers that drive the explanation. Waist and hip are collected "
-            "only to calculate WHR. (The calibrated scorer averages five fold models, and a few of them kept weight, "
-            "resting pulse or education instead; those are held at the cohort's typical value. See *Model "
+            "only to calculate WHR. (The calibrated scorer averages five fold models, each with its own feature "
+            "selection. See *Model "
             "transparency* on the results page.)\n\n"
             "**Blood-pressure readings, previous diagnoses and blood-pressure medication are never asked for.** "
             "They define the outcome, so the study's leakage guard excluded them from every model by design.")

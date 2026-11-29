@@ -36,7 +36,7 @@ def render():
         sel = mc[mc.model == rs["selected_model"]].iloc[0]
         k = st.columns(4)
         with k[0]:
-            kpi("Selected model", "SVM", "Highest nested PR-AUC")
+            kpi("Selected model", "Elastic net", "Pre-specified selection rule")
         with k[1]:
             kpi("Nested PR-AUC", f"{sel.nested_pr_auc:.3f}", f"± {sel.nested_pr_auc_sd:.3f} SD")
         with k[2]:
@@ -51,8 +51,9 @@ def render():
         with c2:
             _chart(fig_nested_metric("nested_roc_auc", None, "Nested CV ROC-AUC", 0.5, "Chance = 0.5"), "cmp_roc")
         st.caption("Teal = selected model · blue = clinical baseline · grey = other candidates. Error bars = SD across "
-                   "outer folds. The baseline had the highest nested ROC-AUC; the SVM was selected on nested PR-AUC by the "
-                   "pre-specified rule. The intervals overlap widely, so the candidates cannot be clearly told apart at "
+                   "outer folds. The baseline had the highest nested ROC-AUC. The SVM, logistic regression and "
+                   "elastic net were within 0.02 PR-AUC, so the pre-specified tie-breaker (development calibration "
+                   "slope closest to 1) selected the elastic net. The intervals overlap widely, so the candidates cannot be clearly told apart at "
                    "this sample size.")
         c3, c4 = st.columns(2)
         with c3:
@@ -76,7 +77,7 @@ def render():
 
     # ---------------------------------------------------------------- 3, 4
     with tabs[1]:
-        st.markdown("#### Selected model at its operating point (calibrated SVM, threshold "
+        st.markdown("#### Selected model at its operating point (calibrated elastic net, threshold "
                     f"{t['threshold']:.4f}, sealed test partition)")
         k = st.columns(5)
         for col, (lab, key) in zip(k, [("Recall / sensitivity", "recall"), ("Specificity", "specificity"),
@@ -122,8 +123,9 @@ def render():
             _chart(fig_brier_compare(), "cal_brier")
         st.markdown(
             "**Interpretation.** Platt scaling (5-fold, sigmoid) brought the predicted values down to the 5.3% event "
-            "rate, which cut the Brier score from 0.207 to 0.051. It also compressed them into a narrow band: the test "
-            "calibration slope rose from 1.19 to 5.95, where 1.0 is ideal. A slope well above 1 means the calibrated "
+            f"rate, which cut the Brier score from {t['uncalibrated_brier']:.3f} to {t['brier']:.3f}. It also compressed "
+            f"them into a narrow band: the test calibration slope rose from {t['uncalibrated_slope']:.2f} to "
+            f"{t['calibration_slope']:.2f}, where 1.0 is ideal. A slope well above 1 means the calibrated "
             "scores vary too little between people. The calibrated score should therefore be treated as a ranking "
             "signal, not a reliable absolute probability. This is why the app labels it *experimental*.")
         st.caption("A binned reliability diagram needs per-participant predictions, which are not in the supplied "
@@ -174,8 +176,8 @@ def render():
                      .style.format({c: "{:.3f}" for c in ["Recall", "Specificity", "Precision", "ROC-AUC", "PR-AUC", "Brier"]}),
                      hide_index=True, use_container_width=True)
         st.warning("Subgroups contain between 2 and 7 events each, so these estimates are very imprecise. Recall was 1.00 "
-                   "in every subgroup. Specificity was very low for ages 30–40 (0.017): nearly everyone in that band "
-                   "was flagged.")
+                   "in every subgroup. Specificity was zero for ages 30–40: everyone in that band was "
+                   "flagged, and the band's ROC-AUC was close to chance.")
 
     # ---------------------------------------------------------------- 9
     with tabs[6]:

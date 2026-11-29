@@ -36,8 +36,9 @@ def render():
         "This application accompanies the Professional Master's research project "
         "*Development and Evaluation of a SHAP-Enabled Machine-Learning Model for Elevated Blood-Pressure "
         "Screening in Young Black Adults: A Predictive Study on National Survey Data with Application to the "
-        "Lagos Context*. It runs the **actual trained model** from the study: a support vector machine with "
-        "Platt calibration, selected by nested cross-validation from eight candidates. It asks only for the "
+        "Lagos Context*. It runs the **actual trained model** from the study: an elastic net logistic "
+        "regression with Platt calibration, chosen by a pre-specified rule from seven candidates compared by nested "
+        "cross-validation. It asks only for the "
         "predictors that model uses, and never for blood-pressure readings, diagnoses or medication."
     )
 
@@ -45,7 +46,7 @@ def render():
     with k[0]:
         kpi("Analytical cohort", f"{rs['n_total']:,}", f"{rs['n_events']} with elevated BP ({rs['prevalence']:.1%})")
     with k[1]:
-        kpi("Selected model", "SVM", "RBF kernel, Platt-calibrated")
+        kpi("Selected model", "Elastic net", "Penalised logistic, Platt-calibrated")
     with k[2]:
         kpi("Test ROC-AUC", f"{t['roc_auc']:.3f}", "Sealed partition, 163 people, 9 events")
     with k[3]:
@@ -58,7 +59,7 @@ def render():
         ("📝", "1 · Enter five answers", "Age, waist and hip measurements, cigarettes per day and how often you drink alcohol. "
          "Waist-to-hip ratio is calculated for you."),
         ("🧠", "2 · The model scores", "Your answers pass through the study's own fitted preprocessing pipeline and the "
-         "calibrated SVM. Nothing is invented or simulated."),
+         "calibrated elastic net model. Nothing is invented or simulated."),
         ("🚦", "3 · A screening category", "The frozen threshold from the study places the score in Lower, Moderate or "
          "Higher priority for a blood-pressure check."),
         ("🔍", "4 · An explanation", "SHAP values show which inputs pushed the model's output up or down for you, "
@@ -72,8 +73,8 @@ def render():
     st.markdown(
         "Hypertension in young adults in Lagos is largely undetected, and many published risk models rely on "
         "laboratory tests or admit variables that define the outcome. This project built a **leakage-controlled** "
-        "pipeline on measured US national survey data (NHANES 2021–2023) for Non-Hispanic Black adults aged 18–40. "
-        "It compares eight algorithms against a clinical baseline (age, sex, BMI) using nested cross-validation, "
+        "pipeline on measured US national survey data (NHANES 2017–2020 and 2021–2023 cycles) for Non-Hispanic Black adults aged 18–40. "
+        "It compares seven algorithms against a clinical baseline (age, sex, BMI) using nested cross-validation, "
         "calibrates the selected model, sets a recall-based threshold, runs decision-curve and subgroup analysis, "
         "and explains predictions with SHAP. External validation in a Nigerian cohort is the necessary next step."
     )
