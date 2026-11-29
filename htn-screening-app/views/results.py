@@ -35,16 +35,17 @@ NEXT_STEPS = {
 
 
 def _gauge(score: float, thr: float, mod: float):
+    top = max(AXIS_MAX, round(score * 1.15, 2))  # keep the needle on the dial
     fig = go.Figure(go.Indicator(
         mode="gauge+number", value=score,
         number=dict(valueformat=".3f", font=dict(family="Manrope, Inter", size=40, color=NAVY)),
         gauge=dict(
-            axis=dict(range=[0, AXIS_MAX], tickformat=".2f", tickcolor="#94A3B8", tickfont=dict(color=INK_2, size=11)),
+            axis=dict(range=[0, top], tickformat=".2f", tickcolor="#94A3B8", tickfont=dict(color=INK_2, size=11)),
             bar=dict(color=NAVY, thickness=0.28),
             bgcolor="white", borderwidth=0,
             steps=[dict(range=[0, mod], color="#D8F0E4"),
                    dict(range=[mod, thr], color="#FBE7C2"),
-                   dict(range=[thr, AXIS_MAX], color="#F8D3D7")],
+                   dict(range=[thr, top], color="#F8D3D7")],
             threshold=dict(line=dict(color=CORAL, width=3), thickness=0.9, value=thr),
         ),
     ))
